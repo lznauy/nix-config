@@ -43,6 +43,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # 只取源码，用仓库的 nixpkgs 编译（上游 flake 自带的 nixpkgs 尚未进 nixpkgs-unstable）。
+    dnsglobe = {
+      url = "github:514-labs/dnsglobe";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-utils.follows = "flake-utils";
+    };
+
+    flake-utils.url = "github:numtide/flake-utils";
+
   };
 
   outputs =

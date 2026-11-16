@@ -28,6 +28,8 @@ in
 
   # 官方固定版本二进制只做重打包，不再本地编译 Go / C++ / Rust。
   quien = final.callPackage ../pkgs/quien { };
+  # DNS 全球传播检查 TUI：上游 flake 未进 nixpkgs-unstable，用上游源码 + 本仓库 nixpkgs 编译。
+  dnsglobe = final.callPackage ../pkgs/dnsglobe { dnsglobeSrc = inputs.dnsglobe; };
   mark-shot = unstablePkgs.callPackage ../pkgs/mark-shot { };
   splayer-next = final.callPackage ../pkgs/splayer-next { };
   # QQNT — 版本锁定
