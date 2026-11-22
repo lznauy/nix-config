@@ -23,6 +23,9 @@ in
   nixpkgs = {
     config = {
       allowUnfree = true;
+      # 26.05 分支把 qutebrowser 标为 insecure（仍接受 eMudhra TLS 证书），
+      # 但桌面仍在使用，按需放行到上游解除标记为止。
+      permittedInsecurePackages = [ "qutebrowser-3.7.0" ];
     };
     overlays = [
       inputs.nur.overlays.default

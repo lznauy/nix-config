@@ -30,6 +30,7 @@ in
   home.packages = [
     pkgs.mcp-nixos
     pkgs.pyright
+    pkgs.gemini-cli
     llm-agents.open-code-review
     llm-agents.freebuff
     llm-agents.omp
