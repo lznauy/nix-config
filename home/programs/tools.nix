@@ -65,5 +65,6 @@
     llmfit # 查看机器配置能跑哪些llm
     worktrunk # git worktree 管理(wt)，并行 AI agent 工作流
     agent-browser # AI agent 无头浏览器自动化 CLI
+    rea # 供编码代理使用的逆向分析工具
   ];
 }
