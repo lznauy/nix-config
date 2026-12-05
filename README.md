@@ -4,7 +4,7 @@
 
 **我的 NixOS 个人配置，持续完善中。**
 
-![NixOS](https://img.shields.io/badge/NixOS-26.05-blue?style=flat&logo=nixos&logoColor=white)
+![NixOS](https://img.shields.io/badge/NixOS-26.11-blue?style=flat&logo=nixos&logoColor=white)
 ![Wayland](https://img.shields.io/badge/Wayland-Niri-8800aa?style=flat&logo=wayland&logoColor=white)
 ![Neovim](https://img.shields.io/badge/Neovim-Nixvim-57A143?style=flat&logo=neovim&logoColor=white)
 ![Fish](https://img.shields.io/badge/Shell-Fish-4C9900?style=flat&logo=gnubash&logoColor=white)

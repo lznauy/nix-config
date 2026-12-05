@@ -42,8 +42,8 @@
             PreferTextIcon = "False";
             ShowLayoutNameInIcon = "True";
             UseInputMethodLanguageToDisplayText = "True";
-            Theme = "kwinblur-mellow-sakura";
-            DarkTheme = "kwinblur-mellow-sakura-dark";
+            Theme = "mellow-sakura";
+            DarkTheme = "mellow-sakura-dark";
             UseDarkTheme = "True";
             UseAccentColor = "True";
             PerScreenDPI = "False";

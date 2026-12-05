@@ -5,7 +5,7 @@
 }:
 rustPlatform.buildRustPackage {
   pname = "dnsglobe";
-  version = "unstable-2026-09-11";
+  version = (builtins.fromTOML (builtins.readFile "${dnsglobeSrc}/Cargo.toml")).package.version;
 
   src = dnsglobeSrc;
 

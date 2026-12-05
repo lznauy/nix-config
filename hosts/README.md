@@ -62,7 +62,7 @@ reboot
 # 更新所有 inputs（会同时更新系统基座和定制包的依赖，可能触发源码重编译）
 nix flake update --flake /path/to/flake
 
-# 只更新 witr、tailcat、VS Code 和 mark-shot 运行依赖使用的 unstable 源
+# 只更新 witr、tailcat 等工具和 mark-shot 运行依赖使用的 unstable 源
 nix flake update nixpkgs-unstable --flake /path/to/flake
 
 # 只更新 AI 工具，保持系统基座及 niri 的依赖不变

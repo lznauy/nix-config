@@ -2,9 +2,9 @@
   description = "lznauy's NixOS";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # 仅供独立工具和预编译包运行依赖追新，系统基座保持 nixos-26.05。
+    # 仅供独立工具和预编译包运行依赖追新，系统基座保持 nixos-26.11。
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     nix-flatpak.url = "git+https://github.com/gmodena/nix-flatpak?ref=refs/tags/v0.7.0";
@@ -13,11 +13,11 @@
     nixpkgs-cached.url = "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1105037.1c89083e451e/nixexprs.tar.zst";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixvim.url = "github:nix-community/nixvim/nixos-26.05";
+    nixvim.url = "github:nix-community/nixvim/nixos-26.11";
 
     noctalia.url = "github:noctalia-dev/noctalia-shell";
 
@@ -27,7 +27,7 @@
     };
 
     stylix = {
-      url = "github:danth/stylix";
+      url = "github:nix-community/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
