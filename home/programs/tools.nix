@@ -54,6 +54,7 @@
     fzf # 模糊搜索工具
     lazygit # 终端 Git 客户端
     hugo # 静态网站生成器
+    dart-sass # 为 Hugo 主题编译 SCSS
     mkcert # 本地 HTTPS 证书生成工具
     comma # 使用逗号临时运行未安装的程序
     mark-shot # 截图标注工具
