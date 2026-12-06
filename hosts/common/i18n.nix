@@ -38,6 +38,7 @@
     ];
     fontconfig = {
       enable = true;
+      allowBitmaps = false; # 缺字回退时排除固定像素大小的字体
       defaultFonts = {
         monospace = [
           "JetBrainsMono Nerd Font"
