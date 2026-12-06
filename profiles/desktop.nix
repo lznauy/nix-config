@@ -46,6 +46,7 @@ in
     sharedModules = [
       inputs.nixvim.homeModules.nixvim
       inputs.noctalia.homeModules.default
+      inputs.rex.homeManagerModules.default
       inputs.stylix.homeModules.stylix
     ];
     users.${user.name} = import ../home;

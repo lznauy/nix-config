@@ -1,5 +1,10 @@
 { pkgs, ... }:
 {
+  programs.rex = {
+    enable = true;
+    sshGuard = false; # SSH 客户端配置由用户自行管理
+  };
+
   home.packages = with pkgs; [
     gifski # 高质量 GIF 编码器
     libwebp # WebP 图像格式工具集(cwebp/dwebp/gif2webp)
