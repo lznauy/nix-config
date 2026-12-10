@@ -1,4 +1,4 @@
 { pkgs, ... }:
 {
-  home.packages = [ (pkgs.callPackage ../../../pkgs/dsh { }) ];
+  home.packages = [ pkgs.deepseek-harness ];
 }

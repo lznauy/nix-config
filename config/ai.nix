@@ -13,19 +13,4 @@
     output = 4096;
     input = [ "text" ];
   };
-  mimo = {
-    name = "MiMo";
-    baseURL = "https://token-plan-cn.xiaomimimo.com/v1";
-    anthropicURL = "https://token-plan-cn.xiaomimimo.com/anthropic";
-    secret = "api_keys/mimo";
-    model = "mimo-v2.5-pro";
-    fastModel = "mimo-v2.5-pro";
-    claudeModel = "mimo-v2.5-pro";
-    context = 200000;
-    output = 4096;
-    input = [
-      "text"
-      "image"
-    ];
-  };
 }

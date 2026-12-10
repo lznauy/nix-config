@@ -30,13 +30,6 @@ in
       model = "${providers.deepseek.model}"
       api_key_env = "DEEPSEEK_API_KEY"
 
-      [[providers]]
-      name = "mimo-pro"
-      kind = "openai"
-      base_url = "${providers.mimo.baseURL}"
-      model = "${providers.mimo.model}"
-      api_key_env = "MIMO_API_KEY"
-
       [agent]
       max_steps = 0
       auto_plan = "off"
@@ -56,7 +49,6 @@ in
     path = "${user.home}/.config/fish/conf.d/reasonix-env.fish";
     content = ''
       set -gx DEEPSEEK_API_KEY "${config.sops.placeholder."api_keys/deepseek"}"
-      set -gx MIMO_API_KEY "${config.sops.placeholder."api_keys/mimo"}"
     '';
   };
 }

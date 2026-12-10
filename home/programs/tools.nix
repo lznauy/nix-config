@@ -36,6 +36,7 @@
     posting # postman终端版
     gh-dash # github终端版
     pipx # Python CLI 工具隔离安装器
+    pyright # Python 静态类型检查器
     gping # 图形化 ping 工具
     cmd-wrapped # 生成过去一年中的命令行活跃分布
     sampler # 采样器：github.com/sqshq/sampler

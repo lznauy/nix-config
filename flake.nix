@@ -87,6 +87,10 @@
       }
       // (import ./hosts/virtual/default.nix { inherit nixpkgs; });
 
+      packages.${system} = {
+        inherit (pkgs) deepseek-harness;
+        inherit (inputs.llm-agents.packages.${system}) minimax-code;
+      };
       devShells.${system} = import ./home/programs/devshell { inherit pkgs; };
       formatter.${system} = pkgs.nixfmt-tree;
       checks.${system} = (import ./checks { inherit pkgs inputs; }) // {

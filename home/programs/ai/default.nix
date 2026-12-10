@@ -6,7 +6,6 @@ in
 {
   imports = [
     ./deepseek-harness.nix
-    ./commands.nix
   ];
 
   home.sessionVariables.CLAUDE_CODE_EXECUTABLE = "${pkgs.claude-code}/bin/claude";
@@ -28,9 +27,12 @@ in
   };
 
   home.packages = [
+    pkgs.bubblewrap
     pkgs.mcp-nixos
-    pkgs.pyright
     pkgs.antigravity-cli
+    pkgs.glib.bin # gdbus for Antigravity account switching
+    pkgs.libsecret # secret-tool for Antigravity account switching
+    llm-agents.orca
     llm-agents.open-code-review
     llm-agents.freebuff
     llm-agents.omp
@@ -38,5 +40,6 @@ in
     llm-agents.cc-switch-cli
     llm-agents.hermes-agent
     llm-agents.kimi-code
+    llm-agents.minimax-code
   ];
 }
