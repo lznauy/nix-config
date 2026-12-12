@@ -35,6 +35,10 @@ QtObject {
         var next = Model.add(todos, text, Date.now())
         return next !== todos && commit(next)
     }
+    function edit(id, text) {
+        var next = Model.edit(todos, id, text)
+        return next !== todos && commit(next)
+    }
     function toggle(id) { return commit(Model.toggle(todos, id)) }
     function remove(id) { return commit(Model.remove(todos, id)) }
     function clearCompleted() { return commit(Model.clearCompleted(todos)) }

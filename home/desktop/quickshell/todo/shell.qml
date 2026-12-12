@@ -12,12 +12,12 @@ ShellRoot {
     property bool opened: false
     TodoStore { id: todoStore }
     readonly property var todos: todoStore.todos
-    readonly property int pendingCount: todos.filter(function(todo) { return !todo.done }).length
+    readonly property var pending: todos.filter(todo => !todo.done)
+    readonly property var completed: todos.filter(todo => todo.done)
 
     signal panelOpened
 
     Theme { id: theme }
-
 
     IpcHandler {
         target: "todo"
@@ -42,18 +42,6 @@ ShellRoot {
         else showPanel()
     }
 
-    function handleGlobalKeys(event) {
-        if (event.key === Qt.Key_Escape) {
-            hidePanel()
-            event.accepted = true
-        }
-    }
-
-    function addTodo(text) { return todoStore.add(text) }
-    function toggleTodo(id) { todoStore.toggle(id) }
-    function deleteTodo(id) { todoStore.remove(id) }
-    function clearCompleted() { todoStore.clearCompleted() }
-
     Variants {
         model: ScreenModel.targetScreens(Quickshell.screens, Quickshell.env("QS_TARGET_OUTPUT"))
 
@@ -62,6 +50,42 @@ ShellRoot {
             required property ShellScreen modelData
             screen: modelData
             visible: root.opened
+
+            property bool showCompleted: false
+            property var editingTodo: null
+            readonly property bool editing: editingTodo !== null
+            property string newDraft: ""
+
+            function beginEdit(todo) {
+                newDraft = inputField.text
+                editingTodo = todo
+                inputField.text = todo.text
+                inputField.forceActiveFocus()
+                inputField.selectAll()
+            }
+
+            function finishEdit() {
+                editingTodo = null
+                inputField.text = newDraft
+                inputField.forceActiveFocus()
+            }
+
+            function submit() {
+                if (editing) {
+                    if (inputField.text.trim() === editingTodo.text
+                            || todoStore.edit(editingTodo.id, inputField.text))
+                        finishEdit()
+                } else if (todoStore.add(inputField.text)) {
+                    inputField.clear()
+                    showCompleted = false
+                    Qt.callLater(function() { todoList.positionViewAtEnd() })
+                }
+            }
+
+            function handleEscape() {
+                if (editing) finishEdit()
+                else root.hidePanel()
+            }
 
             color: theme.withAlpha(theme.shadow, theme.darkMode ? 0.42 : 0.24)
             WlrLayershell.namespace: "qs-todo"
@@ -76,7 +100,7 @@ ShellRoot {
             Item {
                 anchors.fill: parent
                 focus: true
-                Keys.onPressed: function(event) { root.handleGlobalKeys(event) }
+                Keys.onEscapePressed: panel.handleEscape()
 
                 MouseArea {
                     anchors.fill: parent
@@ -123,42 +147,13 @@ ShellRoot {
                             }
                         }
 
-                        ColumnLayout {
-                            spacing: 0
-
-                            Text {
-                                text: "待办事项"
-                                font.family: theme.fontFamily
-                                font.pixelSize: theme.fontSizeXL
-                                font.weight: Font.DemiBold
-                                color: theme.surfaceForeground
-                            }
-
-                            Text {
-                                text: root.pendingCount === 0 ? "今天已全部完成" : "还有 " + root.pendingCount + " 项待处理"
-                                font.family: theme.fontFamily
-                                font.pixelSize: theme.fontSizeS
-                                color: theme.surfaceVariantForeground
-                            }
-                        }
-
-                        Item { Layout.fillWidth: true }
-
-                        Rectangle {
-                            height: 28
-                            width: countLabel.implicitWidth + theme.spacingL * 2
-                            radius: theme.radiusS
-                            color: theme.surfaceVariant
-
-                            Text {
-                                id: countLabel
-                                anchors.centerIn: parent
-                                text: root.pendingCount + " / " + root.todos.length
-                                font.family: theme.fontFamily
-                                font.pixelSize: theme.fontSizeS
-                                font.weight: Font.Medium
-                                color: theme.surfaceVariantForeground
-                            }
+                        Text {
+                            Layout.fillWidth: true
+                            text: panel.editing ? "编辑事项" : "待办事项"
+                            font.family: theme.fontFamily
+                            font.pixelSize: theme.fontSizeXL
+                            font.weight: Font.DemiBold
+                            color: theme.surfaceForeground
                         }
 
                         Rectangle {
@@ -208,7 +203,7 @@ ShellRoot {
                             spacing: theme.spacingS
 
                             Text {
-                                text: ""
+                                text: panel.editing ? "" : ""
                                 font.family: "Symbols Nerd Font Mono"
                                 font.pixelSize: theme.fontSizeL
                                 color: inputField.activeFocus ? theme.primary : theme.surfaceVariantForeground
@@ -226,12 +221,12 @@ ShellRoot {
                                 selectedTextColor: theme.primaryForeground
                                 clip: true
                                 selectByMouse: true
-                                Accessible.name: "新待办内容"
+                                Accessible.name: panel.editing ? "编辑事项内容" : "新待办内容"
 
                                 Text {
                                     anchors.fill: parent
                                     verticalAlignment: Text.AlignVCenter
-                                    text: "快速添加一项任务"
+                                    text: panel.editing ? "请输入事项内容" : "快速添加一项任务"
                                     color: theme.withAlpha(theme.surfaceVariantForeground, 0.72)
                                     font.family: theme.fontFamily
                                     font.pixelSize: theme.fontSizeM
@@ -241,18 +236,27 @@ ShellRoot {
                                 Connections {
                                     target: root
                                     function onPanelOpened() {
-                                        inputField.text = ""
+                                        panel.editingTodo = null
+                                        panel.showCompleted = false
+                                        inputField.clear()
+                                        todoList.positionViewAtBeginning()
                                         Qt.callLater(function() { inputField.forceActiveFocus() })
                                     }
                                 }
 
-                                Keys.onPressed: function(event) { root.handleGlobalKeys(event) }
-                                Keys.onReturnPressed: {
-                                    if (root.addTodo(text)) text = ""
-                                }
-                                Keys.onEnterPressed: {
-                                    if (root.addTodo(text)) text = ""
-                                }
+                                Keys.onEscapePressed: panel.handleEscape()
+                                onAccepted: panel.submit()
+                            }
+
+                            Text {
+                                visible: panel.editing
+                                text: "取消"
+                                font.family: theme.fontFamily
+                                font.pixelSize: theme.fontSizeM
+                                color: theme.surfaceForeground
+                                padding: theme.spacingM
+                                Accessible.role: Accessible.Button
+                                TapHandler { onTapped: panel.finishEdit() }
                             }
 
                             Rectangle {
@@ -264,7 +268,7 @@ ShellRoot {
                                     : (addHover.hovered ? theme.hover : theme.primary)
                                 scale: addTap.pressed ? 0.96 : 1
                                 Accessible.role: Accessible.Button
-                                Accessible.name: "添加待办"
+                                Accessible.name: panel.editing ? "保存修改" : "添加待办"
 
                                 Behavior on scale {
                                     NumberAnimation { duration: theme.animationFaster; easing.type: Easing.OutCubic }
@@ -272,7 +276,7 @@ ShellRoot {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: ""
+                                    text: panel.editing ? "" : ""
                                     font.family: "Symbols Nerd Font Mono"
                                     font.pixelSize: theme.fontSizeL
                                     color: inputField.text.trim() === ""
@@ -284,10 +288,44 @@ ShellRoot {
                                 TapHandler {
                                     id: addTap
                                     enabled: inputField.text.trim() !== ""
-                                    onTapped: {
-                                        if (root.addTodo(inputField.text)) inputField.text = ""
-                                    }
+                                    onTapped: panel.submit()
                                 }
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: theme.spacingXS
+                        enabled: !panel.editing
+
+                        Repeater {
+                            model: 2
+
+                            Rectangle {
+                                required property int index
+                                readonly property bool selected: panel.showCompleted === (index === 1)
+                                Layout.fillWidth: true
+                                implicitHeight: 34
+                                radius: theme.radiusS
+                                color: selected ? theme.withAlpha(theme.primary, 0.15)
+                                    : tabHover.hovered ? theme.surfaceVariant : "transparent"
+                                Accessible.role: Accessible.PageTab
+                                Accessible.name: tabLabel.text
+                                Accessible.selected: selected
+
+                                Text {
+                                    id: tabLabel
+                                    anchors.centerIn: parent
+                                    text: index === 0 ? "待办  " + root.pending.length : "已完成  " + root.completed.length
+                                    font.family: theme.fontFamily
+                                    font.pixelSize: theme.fontSizeL
+                                    font.weight: Font.Medium
+                                    color: selected ? theme.primary : theme.surfaceVariantForeground
+                                }
+
+                                HoverHandler { id: tabHover }
+                                TapHandler { onTapped: panel.showCompleted = index === 1 }
                             }
                         }
                     }
@@ -298,7 +336,7 @@ ShellRoot {
                         Layout.fillHeight: true
                         clip: true
                         spacing: theme.spacingXS
-                        model: root.todos
+                        model: panel.showCompleted ? root.completed : root.pending
                         boundsBehavior: Flickable.StopAtBounds
 
                         ScrollBar.vertical: ScrollBar {
@@ -311,13 +349,15 @@ ShellRoot {
                         }
 
                         delegate: Rectangle {
+                            id: row
                             required property var modelData
-                            required property int index
-
+                            readonly property bool editing: panel.editing && panel.editingTodo.id === modelData.id
                             readonly property bool isDone: modelData.done
                             width: todoList.width
                             height: 48
-                            color: itemHover.hovered ? theme.withAlpha(theme.hover, 0.12) : "transparent"
+                            enabled: !panel.editing
+                            color: editing ? theme.withAlpha(theme.primary, 0.12)
+                                : itemHover.hovered ? theme.withAlpha(theme.hover, 0.12) : "transparent"
                             radius: theme.radiusS
 
                             RowLayout {
@@ -357,11 +397,12 @@ ShellRoot {
                                     Accessible.role: Accessible.CheckBox
                                     Accessible.name: (isDone ? "标为未完成：" : "标为已完成：") + modelData.text
                                     HoverHandler { id: checkboxHover }
-                                    TapHandler { id: checkboxTap; onTapped: root.toggleTodo(modelData.id) }
+                                    TapHandler { id: checkboxTap; onTapped: todoStore.toggle(modelData.id) }
                                 }
 
                                 Text {
                                     Layout.fillWidth: true
+                                    textFormat: Text.PlainText
                                     text: modelData.text
                                     font.family: theme.fontFamily
                                     font.pixelSize: theme.fontSizeM
@@ -371,33 +412,39 @@ ShellRoot {
                                     maximumLineCount: 1
                                 }
 
-                                Rectangle {
-                                    width: 40
-                                    height: 40
-                                    radius: theme.radiusS
-                                    color: deleteHover.hovered ? theme.withAlpha(theme.error, 0.16) : "transparent"
-                                    opacity: itemHover.hovered || deleteTap.pressed ? 1 : 0
-                                    scale: deleteTap.pressed ? 0.96 : 1
-                                    Accessible.role: Accessible.Button
-                                    Accessible.name: "删除待办：" + modelData.text
+                                Repeater {
+                                    model: ["", ""]
 
-                                    Behavior on opacity {
-                                        NumberAnimation { duration: theme.animationFaster; easing.type: Easing.OutCubic }
-                                    }
-                                    Behavior on scale {
-                                        NumberAnimation { duration: theme.animationFaster; easing.type: Easing.OutCubic }
-                                    }
+                                    Rectangle {
+                                        id: action
+                                        required property int index
+                                        required property string modelData
+                                        readonly property bool deleting: index === 1
+                                        readonly property color accent: deleting ? theme.error : theme.primary
+                                        width: 40
+                                        height: 40
+                                        radius: theme.radiusS
+                                        color: actionHover.hovered ? theme.withAlpha(accent, 0.16) : "transparent"
+                                        opacity: panel.editing ? 0 : itemHover.hovered ? 1 : 0.65
+                                        Accessible.role: Accessible.Button
+                                        Accessible.name: (deleting ? "删除事项：" : "编辑事项：") + row.modelData.text
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: ""
-                                        font.family: "Symbols Nerd Font Mono"
-                                        font.pixelSize: theme.fontSizeM
-                                        color: deleteHover.hovered ? theme.error : theme.surfaceVariantForeground
-                                    }
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: action.modelData
+                                            font.family: "Symbols Nerd Font Mono"
+                                            font.pixelSize: theme.fontSizeM
+                                            color: actionHover.hovered ? accent : theme.surfaceVariantForeground
+                                        }
 
-                                    HoverHandler { id: deleteHover }
-                                    TapHandler { id: deleteTap; onTapped: root.deleteTodo(modelData.id) }
+                                        HoverHandler { id: actionHover }
+                                        TapHandler {
+                                            onTapped: {
+                                                if (deleting) todoStore.remove(row.modelData.id)
+                                                else panel.beginEdit(row.modelData)
+                                            }
+                                        }
+                                    }
                                 }
                             }
 
@@ -407,13 +454,14 @@ ShellRoot {
                         Text {
                             anchors.centerIn: parent
                             width: parent.width - theme.spacingXL * 2
-                            text: "列表是空的\n在上方输入后按 Enter"
+                            text: panel.showCompleted ? "暂无已完成事项"
+                                : root.completed.length ? "待办已全部完成" : "暂无待办事项\n在上方输入后按 Enter"
                             font.family: theme.fontFamily
                             font.pixelSize: theme.fontSizeM
                             color: theme.withAlpha(theme.surfaceVariantForeground, 0.72)
                             horizontalAlignment: Text.AlignHCenter
                             lineHeight: 1.45
-                            visible: root.todos.length === 0
+                            visible: todoList.count === 0
                         }
                     }
 
@@ -428,7 +476,7 @@ ShellRoot {
                         spacing: theme.spacingS
 
                         Rectangle {
-                            visible: root.todos.some(function(todo) { return todo.done })
+                            visible: panel.showCompleted && root.completed.length > 0 && !panel.editing
                             height: 40
                             width: clearLabel.implicitWidth + theme.spacingL * 2
                             radius: theme.radiusS
@@ -452,7 +500,7 @@ ShellRoot {
                             }
 
                             HoverHandler { id: clearHover }
-                            TapHandler { id: clearTap; onTapped: root.clearCompleted() }
+                            TapHandler { id: clearTap; onTapped: todoStore.clearCompleted() }
                         }
 
                         Item { Layout.fillWidth: true }
@@ -478,7 +526,7 @@ ShellRoot {
                             }
 
                             Text {
-                                text: "关闭"
+                                text: panel.editing ? "取消编辑" : "关闭"
                                 font.family: theme.fontFamily
                                 font.pixelSize: theme.fontSizeS
                                 color: theme.withAlpha(theme.surfaceVariantForeground, 0.7)

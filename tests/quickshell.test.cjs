@@ -39,7 +39,18 @@ test("two additions in the same millisecond have distinct IDs", () => {
   assert.equal(second[1].text, "second");
   assert.equal(model.add(second, " ", 100), second);
 });
-test("editing todo does not mutate input or discard extra fields", () => {
+test("editing changes only the selected text and preserves completion and metadata", () => {
+  const completed = {...todo, id: 1770000000000, done: true};
+  const todos = [todo, completed];
+  const updated = model.edit(todos, completed.id, "  修改内容  ");
+  assert.equal(updated[0], todo);
+  assert.deepEqual({...updated[1]}, {...completed, text: "修改内容"});
+  assert.equal(completed.text, "existing");
+  assert.equal(model.edit(todos, todo.id, "  "), todos);
+  assert.equal(model.edit(todos, todo.id, " existing "), todos);
+  assert.equal(model.edit(todos, 999, "missing"), todos);
+});
+test("toggling todo does not mutate input or discard extra fields", () => {
   const updated = model.toggle([todo], 100);
   assert.equal(todo.done, false);
   assert.equal(updated[0].done, true);

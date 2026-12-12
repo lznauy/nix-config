@@ -7,7 +7,7 @@
 `nixos-rebuild switch` 后，终端直接敲对应命令：
 
 ```
-qs-todo     # 打开待办/便签
+qs-todo     # 打开待办事项
 qs-island   # 启动 Dynamic Island（歌词/时钟悬浮条）
 ```
 
@@ -25,7 +25,9 @@ binds {
 | 组件 | 命令 | 功能 | 外部依赖 |
 |------|------|------|----------|
 | dynamic-island | `qs-island` | 屏幕底部悬浮药丸，播放音乐时自动展开显示滚动歌词，折叠时 hover 显示时钟；支持 MPRIS 播放器管理和多屏独立实例 | Python 3（歌词抓取） |
-| todo | `qs-todo` | 待办列表 + 便签，数据存 `~/.local/share/quickshell/notes.json` | 无 |
+| todo | `qs-todo` | 按「待办」和「已完成」分组，数据默认存于 `~/.local/share/quickshell/todos.json` | 无 |
+
+勾选或取消勾选可切换完成状态。点击事项右侧的铅笔，在顶部输入框修改内容，按 Enter 保存或按 Esc 取消。
 
 ## 添加新组件规范
 

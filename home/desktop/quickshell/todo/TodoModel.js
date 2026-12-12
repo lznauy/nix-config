@@ -19,6 +19,14 @@ function add(todos, text, now) {
     var id = todos.reduce(function(value, todo) { return Math.max(value, todo.id + 1); }, now);
     return todos.concat([{id: id, text: clean, done: false, createdAt: new Date(now).toISOString()}]);
 }
+function edit(todos, id, text) {
+    var clean = text.trim();
+    var index = todos.findIndex(function(todo) { return todo.id === id; });
+    if (!clean || index < 0 || todos[index].text === clean) return todos;
+    var next = todos.slice();
+    next[index] = Object.assign({}, todos[index], {text: clean});
+    return next;
+}
 function toggle(todos, id) {
     return todos.map(function(todo) {
         if (todo.id !== id) return todo;
