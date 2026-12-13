@@ -1,4 +1,4 @@
-_:
+{ config, lib, ... }:
 let
   user = import ../../config/user.nix;
 in
@@ -8,6 +8,27 @@ in
     ./virtualisation.nix
     ./winapps.nix
   ];
+
+  # 只调整物理机的存储策略，虚拟机沿用共享配置。
+  nix.settings = {
+    keep-outputs = lib.mkForce false;
+    min-free = lib.mkForce (30 * 1024 * 1024 * 1024);
+    max-free = lib.mkForce (60 * 1024 * 1024 * 1024);
+  };
+
+  # 只按数量清理系统代际，取消共享配置中的 30 天限制。
+  nix.gc = {
+    dates = lib.mkForce "daily";
+    options = lib.mkForce "";
+  };
+  systemd.services.nix-gc.serviceConfig.ExecStartPre =
+    "${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +10";
+
+  nix.optimise = {
+    automatic = true;
+    dates = [ "Sun 03:45" ];
+  };
+  boot.loader.systemd-boot.configurationLimit = lib.mkForce 10;
 
   networking.hostName = "nixos";
   networking.proxy.default = "http://127.0.0.1:7897/";
