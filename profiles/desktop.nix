@@ -77,6 +77,7 @@ in
   programs.zsh.enable = true;
 
   programs.niri.enable = true;
+  programs.ssh.askPassword = "${pkgs.openssh-askpass}/libexec/gtk-ssh-askpass";
 
   # 桌面登录使用密码，让 PAM 自动解锁登录密钥环；其他服务仍可使用指纹。
   security.pam.services.greetd.fprintAuth = false;
