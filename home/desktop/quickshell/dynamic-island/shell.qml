@@ -170,6 +170,7 @@ Scope {
 
                 DragHandler {
                     id: lyricsDrag
+                    target: null // 响应区域始终跟随歌词位置，避免越界拖动时错位
                     acceptedButtons: Qt.LeftButton
                     property point startPoint
                     onActiveChanged: {
@@ -192,6 +193,7 @@ Scope {
 
                 DragHandler {
                     id: handleDrag
+                    target: null
                     acceptedButtons: Qt.LeftButton
                     property point startPoint
                     onActiveChanged: {
